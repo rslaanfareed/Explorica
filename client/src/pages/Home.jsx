@@ -76,7 +76,7 @@ const destinations = [
         slug: 'cappadocia',
         country: 'Turkey',
         description: 'Experience fairy chimneys and unforgettable hot air balloon rides.',
-        image: 'https://images.unsplash.com/photo-1570939274717-7eda259b50ed?w=900'
+        image: 'https://upload.wikimedia.org/wikipedia/commons/0/00/Goreme_Valley.jpg'
     },
     {
         name: 'Paris',

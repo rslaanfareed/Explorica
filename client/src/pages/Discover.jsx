@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
     ArrowLeft,
@@ -43,12 +43,13 @@ const months = [
     'September', 'October', 'November', 'December'
 ];
 
+// Exact Wikipedia article titles used for image retrieval.
 const destinations = [
     {
         name: 'Hunza Valley',
         country: 'Pakistan',
         slug: 'hunza-valley',
-        image: 'https://images.unsplash.com/photo-1568341964074-341d6257d086?w=1000',
+        imageTitle: 'Hunza Valley',
         description: 'A spectacular mountain valley with turquoise lakes, historic forts and peaceful villages.',
         interests: ['Snow and mountains', 'Nature and greenery', 'Adventure and hiking', 'Peaceful and relaxing', 'Culture and food'],
         months: [3, 4, 5, 6, 7, 8, 9, 10],
@@ -61,7 +62,7 @@ const destinations = [
         name: 'Skardu',
         country: 'Pakistan',
         slug: 'skardu',
-        image: 'https://images.unsplash.com/photo-1589553416260-f586c8f1514f?w=1000',
+        imageTitle: 'Skardu',
         description: 'A dramatic destination of alpine lakes, high mountains, cold deserts and remote landscapes.',
         interests: ['Snow and mountains', 'Nature and greenery', 'Adventure and hiking', 'Peaceful and relaxing', 'Deserts and landscapes'],
         months: [4, 5, 6, 7, 8, 9, 10],
@@ -74,7 +75,7 @@ const destinations = [
         name: 'Islamabad',
         country: 'Pakistan',
         slug: 'islamabad',
-        image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1000',
+        imageTitle: 'Islamabad',
         description: 'A green, organised capital with hiking trails, viewpoints, landmarks and food experiences.',
         interests: ['Nature and greenery', 'Adventure and hiking', 'Historical places', 'Peaceful and relaxing', 'Culture and food', 'City life and shopping'],
         months: [1, 2, 3, 4, 5, 9, 10, 11, 12],
@@ -87,7 +88,7 @@ const destinations = [
         name: 'Murree',
         country: 'Pakistan',
         slug: 'murree',
-        image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=1000',
+        imageTitle: 'Murree',
         description: 'A hill station with pine forests, cool weather, viewpoints and nearby mountain resorts.',
         interests: ['Snow and mountains', 'Nature and greenery', 'Adventure and hiking', 'Peaceful and relaxing'],
         months: [1, 2, 3, 4, 5, 6, 9, 10, 11, 12],
@@ -100,7 +101,7 @@ const destinations = [
         name: 'Lahore',
         country: 'Pakistan',
         slug: 'lahore',
-        image: 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=1000',
+        imageTitle: 'Lahore',
         description: 'A historic cultural centre famous for Mughal architecture, lively markets and outstanding food.',
         interests: ['City life and shopping', 'Historical places', 'Culture and food'],
         months: [1, 2, 3, 10, 11, 12],
@@ -113,7 +114,7 @@ const destinations = [
         name: 'Karachi',
         country: 'Pakistan',
         slug: 'karachi',
-        image: 'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?w=1000',
+        imageTitle: 'Karachi',
         description: 'A lively coastal city with beaches, historical buildings, shopping and diverse food.',
         interests: ['Beaches and islands', 'City life and shopping', 'Historical places', 'Culture and food'],
         months: [1, 2, 3, 10, 11, 12],
@@ -126,7 +127,7 @@ const destinations = [
         name: 'Istanbul',
         country: 'Turkey',
         slug: 'istanbul',
-        image: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=1000',
+        imageTitle: 'Istanbul',
         description: 'A historic city with magnificent architecture, bazaars, waterfront neighbourhoods and rich food culture.',
         interests: ['City life and shopping', 'Historical places', 'Culture and food', 'Peaceful and relaxing'],
         months: [3, 4, 5, 6, 9, 10, 11],
@@ -139,7 +140,7 @@ const destinations = [
         name: 'Dubai',
         country: 'United Arab Emirates',
         slug: 'dubai',
-        image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1000',
+        imageTitle: 'Dubai',
         description: 'A modern city combining beaches, desert experiences, shopping and impressive architecture.',
         interests: ['Beaches and islands', 'City life and shopping', 'Historical places', 'Culture and food', 'Deserts and landscapes'],
         months: [1, 2, 3, 10, 11, 12],
@@ -152,7 +153,7 @@ const destinations = [
         name: 'Cappadocia',
         country: 'Turkey',
         slug: 'cappadocia',
-        image: 'https://images.unsplash.com/photo-1570939274717-7eda259b50ed?w=1000',
+        imageTitle: 'Cappadocia',
         description: 'A distinctive region of volcanic rock formations, valleys, cave settlements and balloon flights.',
         interests: ['Nature and greenery', 'Adventure and hiking', 'Historical places', 'Peaceful and relaxing', 'Deserts and landscapes'],
         months: [3, 4, 5, 6, 9, 10, 11],
@@ -165,7 +166,7 @@ const destinations = [
         name: 'Paris',
         country: 'France',
         slug: 'paris',
-        image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1000',
+        imageTitle: 'Paris',
         description: 'A world-famous city for art, architecture, museums, fashion and cafés.',
         interests: ['City life and shopping', 'Historical places', 'Culture and food'],
         months: [3, 4, 5, 6, 9, 10],
@@ -178,7 +179,7 @@ const destinations = [
         name: 'Cape Town',
         country: 'South Africa',
         slug: null,
-        image: 'https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=1000',
+        imageTitle: 'Cape Town',
         description: 'A coastal city framed by mountains, beaches, nature reserves and dramatic landscapes.',
         interests: ['Snow and mountains', 'Nature and greenery', 'Beaches and islands', 'Adventure and hiking', 'Historical places', 'Peaceful and relaxing', 'Culture and food', 'Wildlife and forests'],
         months: [1, 2, 3, 4, 10, 11, 12],
@@ -191,7 +192,7 @@ const destinations = [
         name: 'Bali',
         country: 'Indonesia',
         slug: null,
-        image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1000',
+        imageTitle: 'Bali',
         description: 'A tropical island destination with beaches, waterfalls, forests, temples and volcanic landscapes.',
         interests: ['Nature and greenery', 'Beaches and islands', 'Adventure and hiking', 'Historical places', 'Peaceful and relaxing', 'Culture and food', 'Wildlife and forests'],
         months: [4, 5, 6, 7, 8, 9, 10],
@@ -204,7 +205,7 @@ const destinations = [
         name: 'Tbilisi and Kazbegi',
         country: 'Georgia',
         slug: null,
-        image: 'https://images.unsplash.com/photo-1565008576549-57569a49371d?w=1000',
+        imageTitle: 'Tbilisi',
         description: 'Combine a historic capital with dramatic Caucasus mountain scenery and traditional food.',
         interests: ['Snow and mountains', 'Nature and greenery', 'Adventure and hiking', 'Historical places', 'Peaceful and relaxing', 'Culture and food'],
         months: [4, 5, 6, 7, 8, 9, 10],
@@ -217,7 +218,7 @@ const destinations = [
         name: 'Interlaken',
         country: 'Switzerland',
         slug: null,
-        image: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=1000',
+        imageTitle: 'Interlaken',
         description: 'An Alpine destination surrounded by lakes, forests, mountain villages and outdoor activities.',
         interests: ['Snow and mountains', 'Nature and greenery', 'Adventure and hiking', 'Peaceful and relaxing', 'Wildlife and forests'],
         months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
@@ -230,7 +231,7 @@ const destinations = [
         name: 'Marrakech',
         country: 'Morocco',
         slug: null,
-        image: 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=1000',
+        imageTitle: 'Marrakesh',
         description: 'A colourful historic city with traditional markets, gardens, cuisine and access to desert landscapes.',
         interests: ['City life and shopping', 'Historical places', 'Culture and food', 'Peaceful and relaxing', 'Deserts and landscapes'],
         months: [1, 2, 3, 4, 10, 11, 12],
@@ -246,6 +247,95 @@ const budgetRank = {
     Moderate: 2,
     Luxury: 3
 };
+
+const imageCache = new Map();
+
+async function getDestinationImage(articleTitle) {
+    if (imageCache.has(articleTitle)) {
+        return imageCache.get(articleTitle);
+    }
+
+    try {
+        const response = await fetch(
+            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(articleTitle)}`
+        );
+
+        if (!response.ok) {
+            throw new Error('Image request failed');
+        }
+
+        const data = await response.json();
+        const image = data.originalimage?.source || data.thumbnail?.source || null;
+
+        imageCache.set(articleTitle, image);
+        return image;
+    } catch (error) {
+        console.error(`Could not load image for ${articleTitle}`, error);
+        imageCache.set(articleTitle, null);
+        return null;
+    }
+}
+
+function DestinationCardImage({ destination }) {
+    const [image, setImage] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        let active = true;
+
+        async function loadImage() {
+            setLoading(true);
+            setImage(null);
+
+            const result = await getDestinationImage(destination.imageTitle);
+
+            if (active) {
+                setImage(result);
+                setLoading(false);
+            }
+        }
+
+        loadImage();
+
+        return () => {
+            active = false;
+        };
+    }, [destination.imageTitle]);
+
+    return (
+        <div className="discover-card-image">
+            {image ? (
+                <img
+                    src={image}
+                    alt={`${destination.name}, ${destination.country}`}
+                    loading="lazy"
+                />
+            ) : (
+                <div
+                    className="discover-image-placeholder"
+                    style={{
+                        width: '100%',
+                        height: '100%',
+                        minHeight: '220px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '10px',
+                        background: '#e9e7e0',
+                        color: '#172b3a'
+                    }}
+                >
+                    <MapPin size={30} />
+                    <strong>{destination.name}</strong>
+                    <span style={{ fontSize: '12px' }}>
+                        {loading ? 'Loading destination image...' : 'Image unavailable'}
+                    </span>
+                </div>
+            )}
+        </div>
+    );
+}
 
 function getMonthNumber(month) {
     return months.indexOf(month) + 1;
@@ -566,11 +656,7 @@ function Discover() {
                             >
 
                                 <div className="discover-card-image">
-                                    <img
-                                        src={destination.image}
-                                        alt={destination.name}
-                                        loading="lazy"
-                                    />
+                                    <DestinationCardImage destination={destination} />
 
                                     {index === 0 && (
                                         <span className="discover-best-match">

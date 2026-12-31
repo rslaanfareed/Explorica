@@ -10,13 +10,14 @@ const tripRoutes = require('./routes/tripRoutes');
 const itineraryRoutes = require('./routes/itineraryRoutes');
 const placeRoutes = require('./routes/placeRoutes');
 const routeRoutes = require('./routes/routeRoutes');
+const chatRoutes = require('./routes/chatRoutes');
 
 dotenv.config();
 
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '20kb' }));
 
 // Connect to MongoDB before processing API requests.
 app.use(async (req, res, next) => {
@@ -38,6 +39,7 @@ app.use('/api/trips', tripRoutes);
 app.use('/api/itinerary', itineraryRoutes);
 app.use('/api/places', placeRoutes);
 app.use('/api/routes', routeRoutes);
+app.use('/api/chat', chatRoutes);
 
 // Welcome route
 app.get('/', (req, res) => {

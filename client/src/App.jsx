@@ -1,8 +1,8 @@
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
 
 import { AuthProvider } from './context/AuthContext';
+import TravelChatbot from './components/TravelChatbot';
 
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -19,8 +19,8 @@ function App() {
     return (
         <BrowserRouter>
             <AuthProvider>
-                <Routes>
 
+                <Routes>
                     <Route path="/" element={<Home />} />
 
                     <Route
@@ -45,8 +45,10 @@ function App() {
                     <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
                         {/* Admin routes */}
                     </Route>
-
                 </Routes>
+
+                <TravelChatbot />
+
             </AuthProvider>
         </BrowserRouter>
     );
