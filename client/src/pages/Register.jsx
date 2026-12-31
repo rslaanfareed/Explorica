@@ -44,14 +44,15 @@ function Register() {
             setLoading(true);
 
             await register({
-                name: form.name,
-                email: form.email,
+                name: form.name.trim(),
+                email: form.email.trim().toLowerCase(),
                 password: form.password
             });
 
             navigate('/');
-
         } catch (err) {
+            console.error('Registration error:', err.response?.data || err.message);
+
             setError(
                 err.response?.data?.message ||
                 'Registration failed. Please try again.'
@@ -63,7 +64,6 @@ function Register() {
 
     return (
         <div className="auth-page">
-
             <div className="auth-visual">
                 <img
                     src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1200"
@@ -83,14 +83,12 @@ function Register() {
             </div>
 
             <div className="auth-form-container">
-
                 <Link to="/" className="auth-mobile-logo">
                     <Compass size={25} />
                     explorica.
                 </Link>
 
                 <div className="auth-form">
-
                     <span className="section-tag">GET STARTED</span>
 
                     <h1>Create your account</h1>
@@ -100,24 +98,29 @@ function Register() {
                     </p>
 
                     <form onSubmit={handleSubmit}>
-
                         <label>Full name</label>
+
                         <input
                             type="text"
                             name="name"
                             placeholder="Enter your full name"
                             value={form.name}
                             onChange={handleChange}
+                            autoComplete="name"
                             required
                         />
 
                         <label>Email address</label>
+
                         <input
                             type="email"
                             name="email"
                             placeholder="Enter your email"
                             value={form.email}
                             onChange={handleChange}
+                            autoComplete="email"
+                            autoCapitalize="none"
+                            spellCheck="false"
                             required
                         />
 
@@ -130,6 +133,7 @@ function Register() {
                                 placeholder="Create a password"
                                 value={form.password}
                                 onChange={handleChange}
+                                autoComplete="new-password"
                                 minLength={6}
                                 required
                             />
@@ -144,12 +148,14 @@ function Register() {
                         </div>
 
                         <label>Confirm password</label>
+
                         <input
                             type={showPassword ? 'text' : 'password'}
                             name="confirmPassword"
                             placeholder="Confirm your password"
                             value={form.confirmPassword}
                             onChange={handleChange}
+                            autoComplete="new-password"
                             required
                         />
 
@@ -165,17 +171,14 @@ function Register() {
                             {loading ? 'Creating account...' : 'Create account'}
                             {!loading && <ArrowRight size={18} />}
                         </button>
-
                     </form>
 
                     <p className="auth-switch">
                         Already have an account?
                         <Link to="/login"> Log in</Link>
                     </p>
-
                 </div>
             </div>
-
         </div>
     );
 }

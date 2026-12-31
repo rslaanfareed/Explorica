@@ -31,10 +31,15 @@ function Login() {
         try {
             setLoading(true);
 
-            await login(form);
+            await login({
+                email: form.email.trim().toLowerCase(),
+                password: form.password
+            });
 
             navigate('/');
         } catch (err) {
+            console.error('Login error:', err.response?.data || err.message);
+
             setError(
                 err.response?.data?.message ||
                 'Login failed. Please check your credentials.'
@@ -46,7 +51,6 @@ function Login() {
 
     return (
         <div className="auth-page">
-
             <div className="auth-visual">
                 <img
                     src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200"
@@ -66,19 +70,14 @@ function Login() {
             </div>
 
             <div className="auth-form-container">
-
                 <div style={{ width: '100%', maxWidth: '430px' }}>
-
                     <Link to="/" className="auth-mobile-logo">
                         <Compass size={25} />
                         explorica.
                     </Link>
 
                     <div className="auth-form">
-
-                        <span className="section-tag">
-                            WELCOME BACK
-                        </span>
+                        <span className="section-tag">WELCOME BACK</span>
 
                         <h1>Log in to Explorica</h1>
 
@@ -88,7 +87,6 @@ function Login() {
                         </p>
 
                         <form onSubmit={handleSubmit}>
-
                             <label>Email address</label>
 
                             <input
@@ -97,41 +95,36 @@ function Login() {
                                 placeholder="Enter your email"
                                 value={form.email}
                                 onChange={handleChange}
+                                autoComplete="email"
+                                autoCapitalize="none"
+                                spellCheck="false"
                                 required
                             />
 
                             <label>Password</label>
 
                             <div className="password-field">
-
                                 <input
                                     type={showPassword ? 'text' : 'password'}
                                     name="password"
                                     placeholder="Enter your password"
                                     value={form.password}
                                     onChange={handleChange}
+                                    autoComplete="current-password"
                                     required
                                 />
 
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        setShowPassword(!showPassword)
-                                    }
+                                    onClick={() => setShowPassword(!showPassword)}
                                     aria-label="Toggle password visibility"
                                 >
-                                    {showPassword
-                                        ? <EyeOff />
-                                        : <Eye />
-                                    }
+                                    {showPassword ? <EyeOff /> : <Eye />}
                                 </button>
-
                             </div>
 
                             {error && (
-                                <div className="auth-error">
-                                    {error}
-                                </div>
+                                <div className="auth-error">{error}</div>
                             )}
 
                             <button
@@ -142,19 +135,15 @@ function Login() {
                                 {loading ? 'Logging in...' : 'Log in'}
                                 {!loading && <ArrowRight size={18} />}
                             </button>
-
                         </form>
 
                         <p className="auth-switch">
                             Don't have an account?
                             <Link to="/register"> Create account</Link>
                         </p>
-
                     </div>
                 </div>
-
             </div>
-
         </div>
     );
 }
