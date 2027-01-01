@@ -3469,3 +3469,90 @@
     }
 }
 
+.trip-date-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 17px;
+    margin: 4px 0 22px;
+    border: 1px solid #efc4b1;
+    border-radius: 9px;
+    background: #fff3ed;
+    color: #a34e2d;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.trip-date-warning > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.trip-date-warning p {
+    margin: 5px 0;
+    font-size: 12px;
+}
+
+.trip-date-warning span {
+    font-size: 12px;
+}
+
+.trip-date-checking {
+    margin: 4px 0 18px;
+    color: #687780;
+    font-size: 12px;
+}
+
+.trip-form input[aria-invalid="true"] {
+    border-color: #d66a48;
+    box-shadow: 0 0 0 2px rgba(214, 106, 72, 0.10);
+}
+
+.trip-submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.trip-date-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 17px;
+    margin: 4px 0 22px;
+    border: 1px solid #efc4b1;
+    border-radius: 9px;
+    background: #fff3ed;
+    color: #a34e2d;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.trip-date-warning > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.trip-date-warning p {
+    margin: 5px 0;
+    font-size: 12px;
+}
+
+.trip-date-warning span {
+    font-size: 12px;
+}
+
+.trip-date-checking {
+    margin: 4px 0 18px;
+    color: #687780;
+    font-size: 12px;
+}
+
+.trip-form input[aria-invalid="true"] {
+    border-color: #d66a48;
+    box-shadow: 0 0 0 2px rgba(214, 106, 72, 0.10);
+}
+
+.trip-submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}

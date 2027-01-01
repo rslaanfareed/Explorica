@@ -1,4 +1,5 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import {
@@ -9,7 +10,8 @@ import {
     CalendarDays,
     Users,
     Wallet,
-    Search
+    Search,
+    AlertTriangle
 } from 'lucide-react';
 
 import api from '../services/api';
@@ -29,15 +31,166 @@ function PlanTrip() {
     const [baseResults, setBaseResults] = useState([]);
     const [baseLocation, setBaseLocation] = useState(null);
 
+    const [existingTrips, setExistingTrips] = useState([]);
+    const [tripsLoaded, setTripsLoaded] = useState(false);
+    const [tripsLoadError, setTripsLoadError] = useState(false);
+
     const [searching, setSearching] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
 
-    const handleChange = (e) => {
-        setForm({
-            ...form,
-            [e.target.name]: e.target.value
+    // Get today's date according to Pakistan local time.
+    const getTodayDate = () => {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Karachi',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }).formatToParts(new Date());
+
+        const values = {};
+
+        parts.forEach(part => {
+            values[part.type] = part.value;
         });
+
+        return `${values.year}-${values.month}-${values.day}`;
+    };
+
+    const today = getTodayDate();
+
+    // Load existing trips when the page opens.
+    useEffect(() => {
+        const fetchExistingTrips = async () => {
+            try {
+                const response = await api.get('/trips');
+
+                setExistingTrips(response.data.trips || []);
+                setTripsLoadError(false);
+
+            } catch (err) {
+                console.error('Unable to load existing trips:', err);
+                setTripsLoadError(true);
+
+            } finally {
+                setTripsLoaded(true);
+            }
+        };
+
+        fetchExistingTrips();
+    }, []);
+
+    // Convert a date into a comparable calendar-day value.
+    const getDateValue = (date) => {
+        if (!date) return null;
+
+        const value = new Date(date);
+
+        if (Number.isNaN(value.getTime())) {
+            return null;
+        }
+
+        return Date.UTC(
+            value.getUTCFullYear(),
+            value.getUTCMonth(),
+            value.getUTCDate()
+        );
+    };
+
+    // Detect conflicts even while the user is still selecting dates.
+    const overlappingTrip = (() => {
+        const startSelected = !!form.startDate;
+        const endSelected = !!form.endDate;
+
+        if (!startSelected && !endSelected) {
+            return null;
+        }
+
+        if (
+            startSelected &&
+            endSelected &&
+            form.endDate < form.startDate
+        ) {
+            return null;
+        }
+
+        const newStart = startSelected
+            ? getDateValue(form.startDate)
+            : null;
+
+        const newEnd = endSelected
+            ? getDateValue(form.endDate)
+            : null;
+
+        if (
+            (startSelected && newStart === null) ||
+            (endSelected && newEnd === null)
+        ) {
+            return null;
+        }
+
+        return existingTrips.find(trip => {
+            const existingStart = getDateValue(trip.startDate);
+            const existingEnd = getDateValue(trip.endDate);
+
+            if (
+                existingStart === null ||
+                existingEnd === null
+            ) {
+                return false;
+            }
+
+            // Both dates selected: check the entire date range.
+            if (startSelected && endSelected) {
+                return (
+                    newStart <= existingEnd &&
+                    newEnd >= existingStart
+                );
+            }
+
+            // Only start date selected: warn if it falls inside a trip.
+            if (startSelected) {
+                return (
+                    newStart >= existingStart &&
+                    newStart <= existingEnd
+                );
+            }
+
+            // Only end date selected: warn if it falls inside a trip.
+            return (
+                newEnd >= existingStart &&
+                newEnd <= existingEnd
+            );
+        }) || null;
+    })();
+
+    const invalidDateRange =
+        form.startDate &&
+        form.endDate &&
+        form.endDate < form.startDate;
+
+    const pastStartDate =
+        form.startDate &&
+        form.startDate < today;
+
+    const formatDate = (date) => {
+        return new Date(date).toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            timeZone: 'UTC'
+        });
+    };
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        setForm(previous => ({
+            ...previous,
+            [name]: value
+        }));
+
+        setError('');
     };
 
     const searchBase = async (e) => {
@@ -70,6 +223,7 @@ function PlanTrip() {
                 err.response?.data?.message ||
                 'Location search failed.'
             );
+
         } finally {
             setSearching(false);
         }
@@ -92,15 +246,68 @@ function PlanTrip() {
         e.preventDefault();
         setError('');
 
-        if (!baseLocation) {
+        if (!form.destination.trim()) {
+            setError('Please enter your destination.');
+            return;
+        }
+
+        if (!form.startDate || !form.endDate) {
+            setError('Please select both trip dates.');
+            return;
+        }
+
+        if (pastStartDate) {
             setError(
-                'Search for and select your hotel, hostel or home location.'
+                'Trip start date cannot be in the past. Choose today or a future date.'
             );
             return;
         }
 
-        if (form.endDate < form.startDate) {
+        if (invalidDateRange) {
             setError('End date cannot be before start date.');
+            return;
+        }
+
+        if (!tripsLoaded) {
+            setError('Please wait while we check your existing trips.');
+            return;
+        }
+
+        if (tripsLoadError) {
+            setError(
+                'Unable to check your existing trips. Please refresh the page and try again.'
+            );
+            return;
+        }
+
+        if (overlappingTrip) {
+            setError(
+                `These dates overlap with your existing trip to ${overlappingTrip.destination}. Please choose different dates.`
+            );
+            return;
+        }
+
+        if (
+            !Number.isInteger(Number(form.travellers)) ||
+            Number(form.travellers) < 1
+        ) {
+            setError('Enter a valid number of travellers.');
+            return;
+        }
+
+        if (
+            form.budget === '' ||
+            !Number.isFinite(Number(form.budget)) ||
+            Number(form.budget) < 0
+        ) {
+            setError('Enter a valid trip budget.');
+            return;
+        }
+
+        if (!baseLocation) {
+            setError(
+                'Search for and select your hotel, hostel or home location.'
+            );
             return;
         }
 
@@ -109,6 +316,7 @@ function PlanTrip() {
 
             const response = await api.post('/trips', {
                 ...form,
+                destination: form.destination.trim(),
                 travellers: Number(form.travellers),
                 budget: Number(form.budget),
                 baseLocation
@@ -125,6 +333,8 @@ function PlanTrip() {
             setSaving(false);
         }
     };
+
+    const dateConflict = overlappingTrip || pastStartDate;
 
     return (
         <div className="plan-trip-page">
@@ -154,7 +364,7 @@ function PlanTrip() {
                 </p>
 
                 {error && (
-                    <div className="auth-error">
+                    <div className="auth-error" role="alert">
                         {error}
                     </div>
                 )}
@@ -191,8 +401,12 @@ function PlanTrip() {
                                 type="date"
                                 name="startDate"
                                 value={form.startDate}
+                                min={today}
                                 onChange={handleChange}
                                 required
+                                aria-invalid={
+                                    !!overlappingTrip || !!pastStartDate
+                                }
                             />
                         </div>
 
@@ -206,13 +420,72 @@ function PlanTrip() {
                                 type="date"
                                 name="endDate"
                                 value={form.endDate}
+                                min={form.startDate || today}
                                 onChange={handleChange}
-                                min={form.startDate}
                                 required
+                                aria-invalid={
+                                    !!overlappingTrip || !!invalidDateRange
+                                }
                             />
                         </div>
 
                     </div>
+
+                    {form.startDate && !tripsLoaded && (
+                        <div className="trip-date-checking">
+                            Checking your existing trips...
+                        </div>
+                    )}
+
+                    {pastStartDate && (
+                        <div className="trip-date-warning" role="alert">
+                            <AlertTriangle size={19} />
+
+                            <div>
+                                <strong>This start date has already passed.</strong>
+                                <p>
+                                    Choose today or a future date to plan your trip.
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {invalidDateRange && (
+                        <div className="trip-date-warning" role="alert">
+                            <AlertTriangle size={18} />
+
+                            <span>
+                                End date cannot be before start date.
+                            </span>
+                        </div>
+                    )}
+
+                    {overlappingTrip && (
+                        <div className="trip-date-warning" role="alert">
+                            <AlertTriangle size={19} />
+
+                            <div>
+                                <strong>These dates are unavailable.</strong>
+
+                                <p>
+                                    They overlap with your existing trip to{' '}
+                                    <strong>
+                                        {overlappingTrip.destination}
+                                    </strong>.
+                                </p>
+
+                                <p>
+                                    Existing trip: {formatDate(overlappingTrip.startDate)}
+                                    {' – '}
+                                    {formatDate(overlappingTrip.endDate)}
+                                </p>
+
+                                <span>
+                                    Choose dates outside this period.
+                                </span>
+                            </div>
+                        </div>
+                    )}
 
                     <div className="trip-form-row">
 
@@ -226,6 +499,7 @@ function PlanTrip() {
                                 type="number"
                                 name="travellers"
                                 min="1"
+                                step="1"
                                 value={form.travellers}
                                 onChange={handleChange}
                                 required
@@ -242,6 +516,7 @@ function PlanTrip() {
                                 type="number"
                                 name="budget"
                                 min="0"
+                                step="1"
                                 value={form.budget}
                                 onChange={handleChange}
                                 placeholder="Total budget"
@@ -318,7 +593,14 @@ function PlanTrip() {
                     <button
                         type="submit"
                         className="trip-submit"
-                        disabled={saving}
+                        disabled={
+                            saving ||
+                            searching ||
+                            !tripsLoaded ||
+                            tripsLoadError ||
+                            !!dateConflict ||
+                            !!invalidDateRange
+                        }
                     >
                         {saving ? 'Creating trip...' : 'Create Trip'}
                         <ArrowRight size={17} />

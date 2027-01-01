@@ -14,48 +14,49 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 
+
 const destinations = [
     {
         name: 'Islamabad',
         slug: 'islamabad',
         country: 'Pakistan',
         description: 'Explore Faisal Mosque, Margalla Hills and scenic viewpoints.',
-        image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=900'
+        image: 'https://upload.wikimedia.org/wikipedia/commons/6/66/Islamabad_-_Faisal_Mosque.jpg'
     },
     {
         name: 'Lahore',
         slug: 'lahore',
         country: 'Pakistan',
         description: 'Discover Badshahi Mosque, Lahore Fort and the food streets.',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/b/b8/Shahi_Masjid_Lahore.jpg'
+        image: 'https://upload.wikimedia.org/wikipedia/commons/d/dc/BADSHAHI_MOSQUE_LAHORE.jpg'
     },
     {
         name: 'Karachi',
         slug: 'karachi',
         country: 'Pakistan',
         description: 'Enjoy Clifton Beach, historical landmarks and vibrant city life.',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/Seaview_%28Clifton_Beach%29_Karachi.jpg'
+        image: 'https://upload.wikimedia.org/wikipedia/commons/9/9e/CliftonBeach.jpg'
     },
     {
         name: 'Hunza Valley',
         slug: 'hunza-valley',
         country: 'Pakistan',
         description: 'Experience mountain landscapes, Attabad Lake and historic forts.',
-        image: 'https://images.unsplash.com/photo-1568341964074-341d6257d086?auto=format&fit=crop&w=900&q=80'
+        image: 'https://visitgilgitbaltistan.gov.pk/storage/images/foVZ3OKieqDS6UgdfK2aSS92L1lxcD-metaQXR0YWJhZCBMYWtlLmpwZw%3D%3D-.jpg'
     },
     {
         name: 'Skardu',
         slug: 'skardu',
         country: 'Pakistan',
         description: 'Explore Shangrila Lake, Deosai Plains and breathtaking mountains.',
-        image: 'https://images.unsplash.com/photo-1589553416260-f586c8f1514f?w=900'
+        image: 'https://upload.wikimedia.org/wikipedia/commons/5/5a/Shangrila_Lake_-_Skardu.jpg'
     },
     {
         name: 'Murree',
         slug: 'murree',
         country: 'Pakistan',
         description: 'Enjoy cool weather, green hills and beautiful mountain views.',
-        image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=900'
+        image: 'https://upload.wikimedia.org/wikipedia/commons/2/24/Murree%2Cpakistan.jpg'
     },
     {
         name: 'Istanbul',
@@ -76,7 +77,7 @@ const destinations = [
         slug: 'cappadocia',
         country: 'Turkey',
         description: 'Experience fairy chimneys and unforgettable hot air balloon rides.',
-        image: 'https://upload.wikimedia.org/wikipedia/commons/0/00/Goreme_Valley.jpg'
+        image: 'https://upload.wikimedia.org/wikipedia/commons/7/71/Peri-Bacalar%C4%B1-Resimleri.jpg'
     },
     {
         name: 'Paris',
@@ -100,6 +101,7 @@ const destinations = [
         image: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=900'
     }
 ];
+
 
 function Home() {
     const { user, logout, loading } = useAuth();
